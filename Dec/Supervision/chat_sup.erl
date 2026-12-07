@@ -1,0 +1,27 @@
+-module(chat_sup).
+-behaviour(supervisor).
+
+-export([start_link/0]).
+-export([init/1]).
+
+start_link() ->
+    supervisor:start_link({local, chat_sup}, ?MODULE, []).
+
+init([]) ->
+    Child = #{
+        id => chat_worker,
+        start => {chat_worker, start_link, []},
+        restart => permanent,
+        shutdown => 5000,
+        type => worker,
+        modules => [chat_worker]
+    },
+
+  {ok, {
+        #{strategy => one_for_one,
+          intensity => 3,
+          period => 5},
+        [Child]
+    }}.
+% The supervisor allows up to 3 restarts within 5 seconds.
+%  If the limit is exceeded, the supervisor itself terminates.
