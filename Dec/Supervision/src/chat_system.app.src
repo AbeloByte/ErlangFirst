@@ -1,0 +1,22 @@
+
+{application, chat_system,
+ [
+  {description, "My first OTP chat application"},
+  {vsn, "1.0.0"},
+  {modules, [
+      chat_app,
+      chat_sup,
+      chat_worker,
+      presence_worker
+  ]},
+  {registered, [
+      chat_sup,
+      chat_worker,
+      presence_worker
+  ]},
+  {applications, [
+      kernel,
+      stdlib
+  ]},
+  {mod, {chat_app, []}}
+ ]}.
