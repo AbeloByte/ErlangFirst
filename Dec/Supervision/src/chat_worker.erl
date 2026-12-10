@@ -2,7 +2,7 @@
 -module(chat_worker).
 -behaviour(gen_server).
 
--export([start_link/0, send_message/1, get_message/0, send_message_sync/2]).
+-export([start_link/0, send_message/2, get_message/0, send_message_sync/2]).
 -export([init/1, handle_call/3, handle_cast/2, handle_info/2,
          terminate/2, code_change/3]).
 
@@ -13,8 +13,8 @@ init([]) ->
     io:format("Chat worker started! PID: ~p~n", [self()]),
     {ok, #{messages => []}}.
 
-send_message(Msg) ->
-    gen_server:cast(chat_worker, {new_message, Msg}).
+send_message(Sender,Text) ->
+    gen_server:cast(chat_worker, {new_message,  Sender,Text}).
 
 get_message() ->
     gen_server:call(chat_worker, {get_message}).
@@ -45,9 +45,15 @@ handle_call({send_message, _Sender, _Text}, _From, State) ->
 handle_call(_Request, _From, State) ->
     {reply, {error, unknown_request}, State}.
 
-handle_cast({new_message, Msg}, State) when is_list(Msg) , Msg =/= [] ->
+handle_cast({new_message,  Sender,Text}, State) when is_list(Sender), Sender =/= [],
+             is_list(Text), Text =/= [] ->
+
+    Message = #{
+    sender => Sender,
+    text => Text    },
+
     PreviousMessages = maps:get(messages, State),
-    NewMessages = PreviousMessages ++ [Msg],
+    NewMessages = PreviousMessages ++ [Message],
     NewState = State#{messages => NewMessages},
     {noreply, NewState};
 
