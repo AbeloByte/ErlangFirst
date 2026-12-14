@@ -20,14 +20,14 @@ init([]) ->
     PresenceWorker = #{
         id => presence_worker,
         start => {presence_worker, start_link, []},
-        restart => permanent,
+        restart => transient,
         shutdown => 5000,
         type => worker,
         modules => [presence_worker]
     },
 
     {ok, {
-        #{strategy => one_for_one,
+        #{strategy => rest_for_one,
           intensity => 3,
           period => 5},
         [ChatWorker, PresenceWorker]
