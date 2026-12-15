@@ -2,7 +2,7 @@
 -module(session_worker).
 -behaviour(gen_server).
 
--export([start_link/1]).
+-export([start_link/1,get_username/1]).
 -export([init/1, handle_call/3, handle_cast/2,
          handle_info/2, terminate/2, code_change/3]).
 
@@ -12,6 +12,9 @@ start_link(Username) ->
 init(Username) ->
     io:format("Session started for ~s~n", [Username]),
     {ok, #{username => Username}}.
+
+get_username(Pid) ->
+    gen_server:call(Pid, get_username).
 
 handle_call(get_username, _From, State) ->
     {reply, maps:get(username, State), State};

@@ -26,11 +26,29 @@ init([]) ->
         modules => [presence_worker]
     },
 
+SessionSup = #{
+        id => session_sup,
+        start => {session_sup,start_link,[]},
+        restart => permanent,
+        shutdown => infinity,
+        type => supervisor,
+        modules => [session_sup]
+},
+SessionRegistry = #{
+        id => session_registry,
+        start => {session_registry,start_link,[]},
+        restart => permanent,
+        shutdown => 5000,
+        type => worker,
+        modules => [session_registry]
+},
+
+
     {ok, {
         #{strategy => rest_for_one,
           intensity => 3,
           period => 5},
-        [ChatWorker, PresenceWorker]
+        [ChatWorker, PresenceWorker,SessionRegistry,SessionSup]
     }}.
 
 % The supervisor allows up to 3 restarts within 5 seconds.
